@@ -49,7 +49,7 @@ Read this section first; it is written for the agent doing the installation.
    definition they started with. Start a **new session in standard mode** to
    get the timed version that supports first-answer-wins withdraw.
 5. **Verify** by calling `ask_user_question` from a new standard session.
-   The user should receive a `🔔 需要你回答 #Q…` message in WeChat. If they
+   The user should receive a `#Q… · 会话「…」` message in WeChat. If they
    answer there, the local question card should close and the tool should
    return that answer.
 
@@ -148,8 +148,9 @@ replies become `user/message` events the plugin can read. Either:
 - in WeChat: `/session <existing inbox session ID>`.
 
 You do **not** need to `/session` each asking session. The plugin reads
-`#Q…` replies from any session's `user/message` event and routes them by
-number.
+`#Q…` replies only from WeChat-originated `user/message` events (the source's
+`rpcId` starts with `weixin-`) and routes them by number. A normal DSH session
+message that merely quotes `#Q2` is ignored.
 
 Copy `inbox-AGENTS.md` to the inbox workspace's `AGENTS.md`:
 
@@ -186,11 +187,24 @@ required from the model.
 ### What you see in WeChat
 
 ```
-🔔 需要你回答 #Q1 · 会话「部署 k8s」
+#Q7 · 会话「部署 k8s」
+--------
+生产库的账号和密码是什么？
+--------
+回复：#Q7 你的答案
+```
 
-请提供生产数据库的账号和密码。
+With options (exact layout, 8 hyphens as the divider):
 
-回复：#Q1 你的答案
+```
+#Q2 · 会话「Kafka 控制台功能测试与问题记录」
+--------
+【确认修复】
+MR29/31 这两处新增代码问题按此方案修复？
+A. 按方案修并推送（Recommended）：1269 统一 brokerId 入口 + 1298 锁 fd 修复，测试后推送
+B. 修完先不推：先修不推
+--------
+回复：#Q2 一个选项字母；也可直接写自定义答案。
 ```
 
 With options, they are labelled `A. …`, `B. …` and the footer says to reply

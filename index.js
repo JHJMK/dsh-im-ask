@@ -126,7 +126,8 @@ function extractReply(text) {
 }
 
 function formatQuestionMessage(token, label, questions) {
-  const lines = [`🔔 需要你回答 #${token} · 会话「${label}」`, ''];
+  const divider = '--------';
+  const lines = [`#${token} · 会话「${label}」`, divider];
 
   if (questions.length === 1) {
     const question = questions[0];
@@ -134,22 +135,20 @@ function formatQuestionMessage(token, label, questions) {
     lines.push(clip(question.question, 500));
     if (question.detail) lines.push(clip(question.detail, 300));
     const options = Array.isArray(question.options) ? question.options : [];
+    options.slice(0, 10).forEach((option, index) => {
+      const description = option.description ? `：${clip(option.description, 120)}` : '';
+      lines.push(`${letterOf(index)}. ${clip(option.label, 80)}${description}`);
+    });
+    lines.push(divider);
     if (options.length > 0) {
-      lines.push('');
-      options.slice(0, 10).forEach((option, index) => {
-        const description = option.description ? `：${clip(option.description, 120)}` : '';
-        lines.push(`${letterOf(index)}. ${clip(option.label, 80)}${description}`);
-      });
-      lines.push('');
       lines.push(question.multiSelect === true
         ? `回复：#${token} 选项字母，多选用逗号（如 A,C）；也可直接写自定义答案。`
         : `回复：#${token} 一个选项字母；也可直接写自定义答案。`);
     } else {
-      lines.push('');
       lines.push(`回复：#${token} 你的答案`);
     }
   } else {
-    lines.push(`共 ${questions.length} 题：`, '');
+    lines.push(`共 ${questions.length} 题：`);
     const shown = Math.min(questions.length, 8);
     for (let index = 0; index < shown; index += 1) {
       const question = questions[index];
@@ -162,7 +161,7 @@ function formatQuestionMessage(token, label, questions) {
       });
     }
     if (questions.length > shown) lines.push(`…还有 ${questions.length - shown} 题，请到 DSH 查看。`);
-    lines.push('');
+    lines.push(divider);
     lines.push(`一起回复：#${token} 1=A 2=B（选项可写字母或原文字；自定义答案写在等号后）`);
   }
 
@@ -504,6 +503,10 @@ export function apply(ctx, config = {}) {
       if (event.surfaceOp !== 'append') return;
       const sourceKind = event.data?.source?.kind;
       if (sourceKind && sourceKind !== 'user') return;
+      // Only WeChat-originated messages may answer a #Q number. Other DSH
+      // sessions may quote "#Q2" in ordinary conversation; those are not replies.
+      const rpcId = event.data?.source?.rpcId;
+      if (typeof rpcId !== 'string' || !rpcId.startsWith('weixin-')) return;
 
       const parsed = extractReply(contentText(event.data?.content));
       if (!parsed) return;
