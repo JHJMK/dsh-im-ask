@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "微信提问中转",
+    "description": "通过 @xmanrui/dsh-im 的微信机器人，把所有 DSH 会话的 ask_user_question 提问汇总到同一个微信聊天；用 #Q编号 回复即可作答，并提供 notify_user 主动通知工具。"
+  }
+}

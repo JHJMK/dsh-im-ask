@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "WeChat question relay",
+    "description": "Relays every DSH session's ask_user_question to one WeChat chat through @xmanrui/dsh-im. Reply with a #Q code to answer, and use the notify_user tool for proactive notifications."
+  }
+}
