@@ -119,7 +119,8 @@ function parseAnswerQuestions(questions, rest) {
 /** Accept "#Q1 answer", "＃Q1: answer" or a leading "Q1 answer". */
 function extractReply(text) {
   const source = String(text ?? '');
-  let match = /(?:^|\s)[#＃]\s*(Q\d+)\b\s*[:：,，、-]?\s*([\s\S]*)$/i.exec(source);
+  // Accept the full-width forms and the common @Q1 typo (WeChat).
+  let match = /(?:^|[\s:：,，、])[#＃@＠]\s*(Q\d+)\b\s*[:：,，、-]?\s*([\s\S]*)$/i.exec(source);
   if (!match) match = /^\s*(Q\d+)\b\s*[:：,，、-]?\s*([\s\S]*)$/i.exec(source);
   if (!match) return null;
   return { token: match[1].toUpperCase(), rest: match[2].trim() };
