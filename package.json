@@ -1,12 +1,12 @@
 {
   "name": "@local/dsh-im-ask",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "license": "MIT",
   "description": "Relays every DSH session's ask_user_question to one WeChat chat through @xmanrui/dsh-im, with numbered replies and a notify_user tool.",
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": "^0.4.0-rc.1"
   },
   "exports": {
     ".": "./index.js",
