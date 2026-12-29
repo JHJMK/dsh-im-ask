@@ -17,7 +17,7 @@ and bot connection. This bundle adds:
 - **`notify_user` tool.** Any agent can send a short, non-blocking
   notification to the same WeChat chat.
 
-> Community plugin. Tested against **DSH Desktop 0.3.0-rc.4** with
+> Community plugin. Compatible with **DSH Desktop 0.4.0-rc.1** and
 > **`@xmanrui/dsh-im@5.14.1`** on macOS. Not an official DSH plugin. It uses
 > DSH host extension points and copies the `standard` preset declaration from
 > that version, so check the notes below before installing on another version.
@@ -61,7 +61,7 @@ by hand; let `plugin_manager` install the bundle. Never commit bot tokens,
 
 | Component | Tested version | Notes |
 |---|---|---|
-| DSH (Desktop profile) | 0.3.0-rc.4 | Host-side only; no custom client bundle |
+| DSH (Desktop profile) | 0.4.0-rc.1 | Host-side only; no custom client bundle |
 | `@xmanrui/dsh-im` | 5.14.1 | Must be installed and its WeChat bot bound |
 | Node | 22+ | Provided by DSH Desktop |
 | WeChat | Me / ClawBot (iLink) | A direct chat with the bound bot |
@@ -259,7 +259,7 @@ subagent: the message appeared in WeChat.
 - Adds profile bundle `@local/dsh-im-ask` (host plugin only).
 - Its patch inserts the plugin row (`dsh-im-ask`) and overrides the
   `preset-standard` declaration from the shipped `@deepseek-ai/dsh-web-app`
-  0.3.0-rc.4 preset. The override is a full copy of that preset plus the
+  0.4.0-rc.1 preset. The override is a full copy of that preset plus the
   timed `tool-ask-user` config shown above. If you upgrade DSH, compare the
   shipped standard preset with the copy in `cordis.patch.yml` before updating.
 - May create the saved WeChat target described above.
@@ -288,8 +288,16 @@ Example profile override:
 
 ## Verified / not verified
 
-Verified on 2026-12-23 with DSH Desktop 0.3.0-rc.4 and
+Verified on 2026-12-29 with DSH Desktop 0.4.0-rc.1 and
 `@xmanrui/dsh-im@5.14.1`:
+
+- Bundle 0.1.3 installs and activates; `preset-standard` stays active and
+  `notify_user` is registered.
+- The standard preset copy in `cordis.patch.yml` matches the shipped 0.4.0-rc.1
+  preset except for the intentional timed `tool-ask-user` configuration.
+
+The WeChat flows above were verified on 2026-12-23 with DSH Desktop 0.3.0-rc.4
+and `@xmanrui/dsh-im@5.14.1`:
 
 - New **standard** session called `ask_user_question`; WeChat got the numbered
   prompt; answering `#Q1 收到` returned `收到` to that session.
@@ -301,10 +309,13 @@ Verified on 2026-12-23 with DSH Desktop 0.3.0-rc.4 and
 
 Not verified yet:
 
+- live WeChat question / notification roundtrip on DSH 0.4.0-rc.1 (host loading
+  and tool registration were re-checked, but the end-to-end flows above were
+  last verified on 0.3.0-rc.4);
 - option replies (`A` / `B`), multi-question replies (`1=A 2=B`), concurrent
   questions, abort/timeout → late-answer path;
 - presets other than `standard`;
-- DSH versions other than 0.3.0-rc.4, or platforms other than macOS.
+- DSH versions other than 0.4.0-rc.1, or platforms other than macOS.
 
 ## Limitations
 
@@ -314,7 +325,7 @@ Not verified yet:
 - WeChat iLink has active-window and send-quota limits. If the bot is offline
   or the `context_token` is missing, the bridge falls back to local asking.
 - Pending numbers live only in memory and are lost after a DSH restart.
-- `dsh-im` and DSH 0.3 internals are used directly; this is not an official
+- `dsh-im` and DSH 0.4 internals are used directly; this is not an official
   stable API. Re-test after upgrading either.
 - No custom Client UI; the question is shown by DSH's built-in question card.
 
